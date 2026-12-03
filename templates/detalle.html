@@ -42,9 +42,14 @@
             </section>
             <section id="bloque-bitacora" class="bitacora-bloque" hidden>
                 <h3>Bitácora</h3>
+                <p class="muted bitacora-ayuda">
+                    Historial cronológico de notas del trabajo (solo lectura una vez guardadas).
+                    La <strong>fecha y hora</strong> y el <strong>autor</strong> las asigna el sistema al pulsar
+                    «Guardar cambios»; en el cuadro de abajo solo escribes el texto de la nota.
+                </p>
                 <ul id="lista-bitacora" class="lista-bitacora"></ul>
                 <label class="bitacora-nueva" id="label-bitacora-nueva" hidden for="bitacora-nueva">
-                    Añadir nota (se guarda al pulsar Guardar cambios)
+                    Nueva nota (fecha/hora automáticas al guardar)
                 </label>
                 <textarea id="bitacora-nueva" class="bitacora-input" rows="3" hidden
                     placeholder="Nueva entrada de bitácora…" aria-label="Nueva entrada de bitácora"></textarea>

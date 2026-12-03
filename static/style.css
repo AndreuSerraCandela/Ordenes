@@ -164,12 +164,23 @@ body {
 
 .lista-bitacora li:last-child { border-bottom: 0; }
 
+.bitacora-ayuda { margin: 0 0 0.75rem; font-size: 0.85rem; line-height: 1.45; }
+.bitacora-ayuda strong { font-weight: 600; color: #334155; }
+
 .bitacora-meta {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     font-size: 0.8rem;
     color: #64748b;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.35rem;
 }
+
+.bitacora-fecha, .bitacora-usuario { white-space: nowrap; }
+.bitacora-fecha .fa, .bitacora-usuario .fa { margin-right: 0.25rem; opacity: 0.85; }
+.bitacora-fecha-sin { font-style: italic; }
+
+.bitacora-texto { margin: 0; font-size: 0.95rem; }
 
 .dosier-bloque, .adjuntos-bloque {
     margin: 1.1rem 0;

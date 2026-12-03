@@ -24,6 +24,15 @@
         return '<div><dt>' + escapeHtml(etiqueta) + '</dt><dd>' + escapeHtml(valor) + '</dd></div>';
     }
 
+    function entradaBitacora(entry) {
+        if (!entry || typeof entry !== 'object') return { fecha: '', usuario: '', texto: '' };
+        return {
+            fecha: String(entry.fecha || entry.Fecha || '').trim(),
+            usuario: String(entry.usuario || entry.Usuario || '').trim(),
+            texto: String(entry.texto || entry.Texto || entry.comentario || '').trim(),
+        };
+    }
+
     function mimeAdjunto(extension) {
         const tipos = {
             jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
@@ -182,13 +191,23 @@
             if (!tieneBitacora) {
                 listaBitacora.innerHTML = '<li class="muted">Sin entradas todavía.</li>';
             } else {
-                listaBitacora.innerHTML = bitacora.map(function (entry) {
-                    const fecha = entry.fecha || '';
-                    const usuario = entry.usuario || '';
-                    const texto = entry.texto || '';
-                    const cabecera = [fecha, usuario].filter(Boolean).join(' · ');
-                    return '<li><span class="bitacora-meta">' + escapeHtml(cabecera) + '</span>' +
-                        '<p>' + escapeHtml(texto) + '</p></li>';
+                listaBitacora.innerHTML = bitacora.map(function (raw) {
+                    const entry = entradaBitacora(raw);
+                    const partesMeta = [];
+                    if (entry.fecha) {
+                        partesMeta.push('<span class="bitacora-fecha"><i class="fa fa-clock" aria-hidden="true"></i> ' +
+                            escapeHtml(entry.fecha) + '</span>');
+                    } else if (entry.texto || entry.usuario) {
+                        partesMeta.push('<span class="bitacora-fecha bitacora-fecha-sin">Sin fecha registrada</span>');
+                    }
+                    if (entry.usuario) {
+                        partesMeta.push('<span class="bitacora-usuario"><i class="fa fa-user" aria-hidden="true"></i> ' +
+                            escapeHtml(entry.usuario) + '</span>');
+                    }
+                    const metaHtml = partesMeta.length
+                        ? '<div class="bitacora-meta">' + partesMeta.join('') + '</div>'
+                        : '';
+                    return '<li>' + metaHtml + '<p class="bitacora-texto">' + escapeHtml(entry.texto) + '</p></li>';
                 }).join('');
             }
         }
