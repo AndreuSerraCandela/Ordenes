@@ -127,15 +127,27 @@ def detalle_orden(id_gtask: str, no: str, vista: str) -> dict:
     return data
 
 
-def actualizar_orden(id_gtask: str, no: str, lineas: list, finalizar: bool = False) -> dict:
+def actualizar_orden(
+    id_gtask: str,
+    no: str,
+    lineas: list,
+    finalizar: bool = False,
+    descripcion_ampliada: Optional[str] = None,
+    bitacora_nueva: Optional[str] = None,
+) -> dict:
+    payload = {
+        "idGtask": id_gtask,
+        "no_parte": no,
+        "lineas": lineas,
+        "finalizar": bool(finalizar),
+    }
+    if descripcion_ampliada is not None and str(descripcion_ampliada).strip():
+        payload["descripcion_ampliada"] = descripcion_ampliada
+    if bitacora_nueva is not None and str(bitacora_nueva).strip():
+        payload["bitacora_nueva"] = bitacora_nueva
     data = _llamar(
         get_bc_procedure_actualizar(),
-        {
-            "idGtask": id_gtask,
-            "no_parte": no,
-            "lineas": lineas,
-            "finalizar": bool(finalizar),
-        },
+        payload,
     )
     if not isinstance(data, dict):
         return {"success": False, "error": "Respuesta de actualización no válida"}

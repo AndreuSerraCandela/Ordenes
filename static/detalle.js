@@ -154,14 +154,54 @@
             fila('Tipo', orden.tipo || orden.Tipo) +
             fila('Firma', orden.firmaFirmada ? (orden.fechaFirmaTecnico || 'Registrada') : '');
 
+        puedeEditar = data.puedeEditar === true && vista === 'mias';
+
         const textoDosier = orden.textoDosier || orden.descripcionPeticion || '';
         $('bloque-dosier').hidden = !textoDosier;
         $('texto-dosier').textContent = textoDosier;
+
+        const descripcionAmpliada = orden.descripcionAmpliada || orden.descripcion || '';
+        const bloqueDesc = $('bloque-descripcion-orden');
+        const inputDesc = $('descripcion-ampliada');
+        const hayDesc = Boolean(String(descripcionAmpliada || '').trim() || puedeEditar);
+        bloqueDesc.hidden = !hayDesc;
+        if (inputDesc) {
+            inputDesc.value = descripcionAmpliada || '';
+            inputDesc.readOnly = !puedeEditar;
+            inputDesc.classList.toggle('solo-lectura', !puedeEditar);
+        }
+
+        const bitacora = data.bitacora || orden.bitacora || [];
+        const bloqueBitacora = $('bloque-bitacora');
+        const listaBitacora = $('lista-bitacora');
+        const inputBitacora = $('bitacora-nueva');
+        const labelBitacora = $('label-bitacora-nueva');
+        const tieneBitacora = Array.isArray(bitacora) && bitacora.length > 0;
+        bloqueBitacora.hidden = !(tieneBitacora || puedeEditar);
+        if (listaBitacora) {
+            if (!tieneBitacora) {
+                listaBitacora.innerHTML = '<li class="muted">Sin entradas todavía.</li>';
+            } else {
+                listaBitacora.innerHTML = bitacora.map(function (entry) {
+                    const fecha = entry.fecha || '';
+                    const usuario = entry.usuario || '';
+                    const texto = entry.texto || '';
+                    const cabecera = [fecha, usuario].filter(Boolean).join(' · ');
+                    return '<li><span class="bitacora-meta">' + escapeHtml(cabecera) + '</span>' +
+                        '<p>' + escapeHtml(texto) + '</p></li>';
+                }).join('');
+            }
+        }
+        if (inputBitacora) {
+            inputBitacora.value = '';
+            inputBitacora.hidden = !puedeEditar;
+        }
+        if (labelBitacora) labelBitacora.hidden = !puedeEditar;
+
         pintarAdjuntos(data.adjuntos || orden.adjuntos || []);
 
         const lineas = data.lineas || orden.lineas || [];
         const cuerpo = $('detalle-lineas');
-        puedeEditar = data.puedeEditar === true && vista === 'mias';
         if (!lineas.length) {
             cuerpo.innerHTML = '<tr><td colspan="3">Sin líneas</td></tr>';
         } else {
@@ -186,7 +226,8 @@
         cuerpo.querySelectorAll('.cantidad-input').forEach(function (input) {
             input.addEventListener('focus', function () { input.select(); });
         });
-        $('acciones-edicion').hidden = !puedeEditar || !lineas.length;
+        const puedeGuardarTexto = puedeEditar && Boolean($('bloque-descripcion-orden') && !$('bloque-descripcion-orden').hidden);
+        $('acciones-edicion').hidden = !puedeEditar || (!lineas.length && !puedeGuardarTexto);
         $('btn-finalizar').hidden = data.puedeFinalizar !== true || vista !== 'mias' || !lineas.length;
 
         const firmada = orden.firmaFirmada === true || data.firmaFirmada === true;
@@ -269,10 +310,20 @@
         btnGuardar.disabled = true;
         btnFinalizar.disabled = true;
         try {
+            const payload = { lineas: leerLineas(), finalizar: finalizar };
+            const inputDesc = $('descripcion-ampliada');
+            const inputBitacora = $('bitacora-nueva');
+            if (inputDesc && !inputDesc.readOnly) {
+                payload.descripcion_ampliada = inputDesc.value || '';
+            }
+            if (inputBitacora && !inputBitacora.hidden) {
+                const nota = String(inputBitacora.value || '').trim();
+                if (nota) payload.bitacora_nueva = nota;
+            }
             const res = await fetch('/api/ordenes/' + encodeURIComponent(no), {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ lineas: leerLineas(), finalizar: finalizar }),
+                body: JSON.stringify(payload),
             });
             const data = await res.json();
             if (!res.ok || data.success === false) {

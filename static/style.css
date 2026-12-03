@@ -129,6 +129,48 @@ body {
 .detalle-datos dt { font-size: 0.75rem; color: #64748b; }
 .detalle-datos dd { margin: 0.15rem 0 0; font-weight: 600; }
 
+.descripcion-orden-bloque, .bitacora-bloque {
+    background: #fff;
+    border: 1px solid var(--malla-borde);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    margin: 1rem 0;
+}
+
+.descripcion-orden-input, .bitacora-input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.95rem;
+    border: 1px solid var(--malla-borde);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    resize: vertical;
+}
+
+.descripcion-orden-input.solo-lectura {
+    background: #f8fafc;
+}
+
+.lista-bitacora {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+}
+
+.lista-bitacora li {
+    border-bottom: 1px solid var(--malla-borde);
+    padding: 0.5rem 0;
+}
+
+.lista-bitacora li:last-child { border-bottom: 0; }
+
+.bitacora-meta {
+    display: block;
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+}
+
 .dosier-bloque, .adjuntos-bloque {
     margin: 1.1rem 0;
     padding: 1rem;

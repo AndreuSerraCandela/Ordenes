@@ -203,6 +203,8 @@ def api_actualizar(no):
             no,
             lineas,
             finalizar=body.get("finalizar") is True,
+            descripcion_ampliada=body.get("descripcion_ampliada"),
+            bitacora_nueva=body.get("bitacora_nueva"),
         )
     except Exception as exc:
         logger.exception("api_actualizar")

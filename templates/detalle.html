@@ -34,6 +34,21 @@
                 <h3>Texto del dosier</h3>
                 <p id="texto-dosier" class="texto-dosier"></p>
             </section>
+            <section id="bloque-descripcion-orden" class="descripcion-orden-bloque" hidden>
+                <h3>Descripción del trabajo</h3>
+                <p class="muted">Misma edición que en BC (descripción ampliada de la petición).</p>
+                <textarea id="descripcion-ampliada" class="descripcion-orden-input" rows="5"
+                    aria-label="Descripción ampliada de la orden"></textarea>
+            </section>
+            <section id="bloque-bitacora" class="bitacora-bloque" hidden>
+                <h3>Bitácora</h3>
+                <ul id="lista-bitacora" class="lista-bitacora"></ul>
+                <label class="bitacora-nueva" id="label-bitacora-nueva" hidden for="bitacora-nueva">
+                    Añadir nota (se guarda al pulsar Guardar cambios)
+                </label>
+                <textarea id="bitacora-nueva" class="bitacora-input" rows="3" hidden
+                    placeholder="Nueva entrada de bitácora…" aria-label="Nueva entrada de bitácora"></textarea>
+            </section>
             <section id="bloque-adjuntos" class="adjuntos-bloque" hidden>
                 <h3>Adjuntos</h3>
                 <div id="detalle-adjuntos" class="adjuntos-lista"></div>
@@ -75,6 +90,6 @@
         window.ORDENES_REQUIRE_LOGIN = true;
     </script>
     <script src="{{ url_for('static', filename='auth.js') }}"></script>
-    <script src="{{ url_for('static', filename='detalle.js', v='20261118-2') }}"></script>
+    <script src="{{ url_for('static', filename='detalle.js', v='20261203-1') }}"></script>
 </body>
 </html>
