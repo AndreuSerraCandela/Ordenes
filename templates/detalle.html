@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261118-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261203-2') }}">
 </head>
 <body>
     <div class="top-bar">
@@ -56,6 +56,22 @@
             </section>
             <section id="bloque-adjuntos" class="adjuntos-bloque" hidden>
                 <h3>Adjuntos</h3>
+                <p id="adjuntos-ayuda" class="muted" hidden>
+                    En órdenes de <strong>fijación</strong> puedes hacer fotos o subir archivos mientras la orden está abierta.
+                </p>
+                <div id="adjuntos-subida" class="adjuntos-subida" hidden>
+                    <input type="file" id="adjunto-input-foto" accept="image/*" capture="environment" hidden
+                        aria-label="Tomar foto">
+                    <input type="file" id="adjunto-input-archivo" hidden
+                        aria-label="Subir archivo">
+                    <button type="button" id="btn-adjunto-foto" class="btn-secondary">
+                        <i class="fa fa-camera"></i> Hacer foto
+                    </button>
+                    <button type="button" id="btn-adjunto-archivo" class="btn-secondary">
+                        <i class="fa fa-paperclip"></i> Subir archivo
+                    </button>
+                </div>
+                <p id="adjunto-subiendo" class="muted adjunto-subiendo" hidden>Subiendo…</p>
                 <div id="detalle-adjuntos" class="adjuntos-lista"></div>
             </section>
             <h3>Líneas</h3>
@@ -95,6 +111,6 @@
         window.ORDENES_REQUIRE_LOGIN = true;
     </script>
     <script src="{{ url_for('static', filename='auth.js') }}"></script>
-    <script src="{{ url_for('static', filename='detalle.js', v='20261203-1') }}"></script>
+    <script src="{{ url_for('static', filename='detalle.js', v='20261203-2') }}"></script>
 </body>
 </html>

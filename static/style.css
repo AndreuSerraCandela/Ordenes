@@ -193,6 +193,24 @@ body {
 .dosier-bloque h3, .adjuntos-bloque h3 { margin-top: 0; }
 .texto-dosier { margin: 0; line-height: 1.55; white-space: pre-wrap; }
 
+.adjuntos-subida {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0.75rem 0;
+}
+
+.adjuntos-subida .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.adjunto-subiendo {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.9rem;
+}
+
 .adjuntos-lista {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

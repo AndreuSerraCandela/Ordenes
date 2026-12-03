@@ -75,3 +75,7 @@ def get_bc_procedure_firmar() -> str:
 
 def get_bc_procedure_actualizar() -> str:
     return os.getenv("BUSINESS_CENTRAL_PROCEDURE_ACTUALIZAR_ORDEN", "ActualizarOrdenTrabajo")
+
+
+def get_bc_procedure_adjunto() -> str:
+    return os.getenv("BUSINESS_CENTRAL_PROCEDURE_ADJUNTO_ORDEN", "PostAdjuntoOrdenTrabajo")

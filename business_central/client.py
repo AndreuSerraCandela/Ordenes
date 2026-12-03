@@ -37,6 +37,7 @@ from config import (
     get_bc_procedure_url,
     get_bc_procedure_firmar,
     get_bc_procedure_valorar,
+    get_bc_procedure_adjunto,
 )
 
 
@@ -171,6 +172,36 @@ def valorar_orden(id_gtask: str, no: str) -> dict:
                 "error": data.get("error") or data.get("mensaje") or "No se pudo cerrar la orden",
             }
     return {"success": True, "mensaje": "Orden valorada"}
+
+
+def subir_adjunto_orden(
+    id_gtask: str,
+    no: str,
+    contenido_base64: str,
+    nombre: str = "",
+    mime_type: str = "",
+    tipo_medio: str = "",
+) -> dict:
+    payload = {
+        "idGtask": id_gtask,
+        "no_parte": no,
+        "contenido": contenido_base64,
+    }
+    if nombre:
+        payload["nombre"] = nombre
+    if mime_type:
+        payload["mimeType"] = mime_type
+    if tipo_medio:
+        payload["tipoMedio"] = tipo_medio
+    data = _llamar(get_bc_procedure_adjunto(), payload)
+    if not isinstance(data, dict):
+        return {"success": False, "error": "Respuesta de adjunto no válida"}
+    if data.get("success") is False or data.get("ok") is False:
+        return {
+            "success": False,
+            "error": data.get("error") or data.get("mensaje") or "No se pudo subir el adjunto",
+        }
+    return data
 
 
 def firmar_orden(id_gtask: str, no: str, firma_base64: str) -> dict:

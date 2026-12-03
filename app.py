@@ -10,6 +10,7 @@ from business_central.client import (
     detalle_orden,
     firmar_orden,
     listar_ordenes,
+    subir_adjunto_orden,
     valorar_orden,
 )
 from config import APP_PUBLIC_URL, HOST, PORT, SECRET_KEY
@@ -208,6 +209,33 @@ def api_actualizar(no):
         )
     except Exception as exc:
         logger.exception("api_actualizar")
+        return jsonify({"success": False, "error": str(exc)}), 502
+    return jsonify(data), (200 if data.get("success") else 400)
+
+
+@app.route("/api/ordenes/<no>/adjuntos", methods=["POST"])
+@_login_required
+def api_adjuntos(no):
+    body = request.get_json(silent=True) or {}
+    contenido = (body.get("contenido") or "").strip()
+    if not contenido:
+        return jsonify({"success": False, "error": "Falta el contenido del archivo"}), 400
+    nombre = (body.get("nombre") or body.get("filename") or "").strip()
+    mime_type = (body.get("mimeType") or body.get("mime_type") or "").strip()
+    tipo_medio = (body.get("tipoMedio") or body.get("tipo_medio") or "").strip()
+    if not tipo_medio and mime_type.startswith("image/"):
+        tipo_medio = "image"
+    try:
+        data = subir_adjunto_orden(
+            _usuario()["id"],
+            no,
+            contenido,
+            nombre=nombre,
+            mime_type=mime_type,
+            tipo_medio=tipo_medio,
+        )
+    except Exception as exc:
+        logger.exception("api_adjuntos")
         return jsonify({"success": False, "error": str(exc)}), 502
     return jsonify(data), (200 if data.get("success") else 400)
 

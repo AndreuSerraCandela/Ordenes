@@ -7,6 +7,7 @@
     let firmaCtx = null;
     let firmaDibujando = false;
     let puedeEditar = false;
+    let puedeSubirAdjuntos = false;
 
     function $(id) { return document.getElementById(id); }
 
@@ -55,9 +56,15 @@
     function pintarAdjuntos(adjuntos) {
         const bloque = $('bloque-adjuntos');
         const lista = $('detalle-adjuntos');
-        bloque.hidden = !adjuntos.length;
+        const ayuda = $('adjuntos-ayuda');
+        const subida = $('adjuntos-subida');
+        bloque.hidden = !adjuntos.length && !puedeSubirAdjuntos;
+        if (ayuda) ayuda.hidden = !puedeSubirAdjuntos;
+        if (subida) subida.hidden = !puedeSubirAdjuntos;
         if (!adjuntos.length) {
-            lista.innerHTML = '';
+            lista.innerHTML = puedeSubirAdjuntos
+                ? '<p class="muted">Aún no hay fotos ni archivos en esta orden.</p>'
+                : '';
             return;
         }
         lista.innerHTML = adjuntos.map(function (adjunto, index) {
@@ -164,6 +171,7 @@
             fila('Firma', orden.firmaFirmada ? (orden.fechaFirmaTecnico || 'Registrada') : '');
 
         puedeEditar = data.puedeEditar === true && vista === 'mias';
+        puedeSubirAdjuntos = data.puedeSubirAdjuntos === true && vista === 'mias';
 
         const textoDosier = orden.textoDosier || orden.descripcionPeticion || '';
         $('bloque-dosier').hidden = !textoDosier;
@@ -364,6 +372,57 @@
         }
     }
 
+    function leerArchivoComoDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+            const reader = new FileReader();
+            reader.onload = function () { resolve(reader.result); };
+            reader.onerror = function () { reject(new Error('No se pudo leer el archivo.')); };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function subirAdjunto(file) {
+        if (!file || !puedeSubirAdjuntos) return;
+        const indicador = $('adjunto-subiendo');
+        const error = $('detalle-error');
+        const mensaje = $('detalle-mensaje');
+        error.hidden = true;
+        mensaje.hidden = true;
+        if (indicador) indicador.hidden = false;
+        try {
+            const dataUrl = await leerArchivoComoDataUrl(file);
+            const res = await fetch('/api/ordenes/' + encodeURIComponent(no) + '/adjuntos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nombre: file.name || 'foto.jpg',
+                    mimeType: file.type || 'application/octet-stream',
+                    tipoMedio: (file.type || '').indexOf('image/') === 0 ? 'image' : 'document',
+                    contenido: dataUrl,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || data.success === false) {
+                throw new Error(data.error || data.mensaje || 'No se pudo subir el archivo');
+            }
+            mensaje.textContent = data.mensaje || 'Archivo subido correctamente.';
+            mensaje.hidden = false;
+            await cargar();
+        } catch (e) {
+            error.textContent = e.message || String(e);
+            error.hidden = false;
+        } finally {
+            if (indicador) indicador.hidden = true;
+        }
+    }
+
+    function onAdjuntoSeleccionado(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (file) subirAdjunto(file);
+    }
+
     async function valorar() {
         if (!confirm('¿Dar el ok a esta orden? Dejará de aparecer para el operario.')) return;
         const boton = $('btn-valorar');
@@ -387,6 +446,18 @@
         $('btn-finalizar').addEventListener('click', function () { actualizar(true); });
         $('btn-firmar').addEventListener('click', firmar);
         $('btn-valorar').addEventListener('click', valorar);
+        const btnFoto = $('btn-adjunto-foto');
+        const btnArchivo = $('btn-adjunto-archivo');
+        const inputFoto = $('adjunto-input-foto');
+        const inputArchivo = $('adjunto-input-archivo');
+        if (btnFoto && inputFoto) {
+            btnFoto.addEventListener('click', function () { inputFoto.click(); });
+            inputFoto.addEventListener('change', onAdjuntoSeleccionado);
+        }
+        if (btnArchivo && inputArchivo) {
+            btnArchivo.addEventListener('click', function () { inputArchivo.click(); });
+            inputArchivo.addEventListener('change', onAdjuntoSeleccionado);
+        }
         if (window.OrdenesAuth) window.OrdenesAuth.onReady(cargar);
     });
 })();
