@@ -182,12 +182,77 @@ body {
 
 .bitacora-texto { margin: 0; font-size: 0.95rem; }
 
-.dosier-bloque, .adjuntos-bloque {
-    margin: 1.1rem 0;
-    padding: 1rem;
+.orden-fasttab {
+    margin: 0.85rem 0;
+    padding: 0.85rem 1rem;
     border: 1px solid var(--malla-borde);
     border-radius: 10px;
-    background: #f8fafc;
+    background: #fff;
+}
+
+.orden-fasttab .fasttab-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.orden-fasttab.is-collapsed > .fasttab-head { margin-bottom: 0; }
+
+.fasttab-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--malla-texto);
+    cursor: pointer;
+    text-align: left;
+}
+
+.fasttab-chevron {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid var(--malla-azul);
+    border-bottom: 2px solid var(--malla-azul);
+    transform: rotate(45deg);
+    margin-top: -0.2rem;
+    flex: none;
+}
+
+.orden-fasttab.is-collapsed .fasttab-chevron {
+    transform: rotate(-45deg);
+    margin-top: 0.15rem;
+}
+
+.pane-resumen {
+    display: none;
+    margin: 0;
+    min-width: 0;
+    color: #64748b;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+
+.orden-fasttab.is-collapsed .pane-resumen { display: block; }
+.orden-fasttab.is-collapsed .fasttab-body { display: none; }
+
+.orden-fasttab .fasttab-body { padding-top: 0.75rem; }
+
+.dosier-bloque, .adjuntos-bloque, .descripcion-orden-bloque, .bitacora-bloque {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 .dosier-bloque h3, .adjuntos-bloque h3 { margin-top: 0; }

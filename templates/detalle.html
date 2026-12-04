@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261203-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261204-fasttabs') }}">
 </head>
 <body>
     <div class="top-bar">
@@ -29,78 +29,169 @@
                 <h2 id="detalle-titulo"></h2>
                 <p id="detalle-estado" class="muted"></p>
             </header>
-            <dl id="detalle-datos" class="detalle-datos"></dl>
-            <section id="bloque-dosier" class="dosier-bloque" hidden>
-                <h3>Texto del dosier</h3>
-                <p id="texto-dosier" class="texto-dosier"></p>
-            </section>
-            <section id="bloque-descripcion-orden" class="descripcion-orden-bloque" hidden>
-                <h3>Descripción del trabajo</h3>
-                <p class="muted">Misma edición que en BC (descripción ampliada de la petición).</p>
-                <textarea id="descripcion-ampliada" class="descripcion-orden-input" rows="5"
-                    aria-label="Descripción ampliada de la orden"></textarea>
-            </section>
-            <section id="bloque-bitacora" class="bitacora-bloque" hidden>
-                <h3>Bitácora</h3>
-                <p class="muted bitacora-ayuda">
-                    Historial cronológico de notas del trabajo (solo lectura una vez guardadas).
-                    La <strong>fecha y hora</strong> y el <strong>autor</strong> las asigna el sistema al pulsar
-                    «Guardar cambios»; en el cuadro de abajo solo escribes el texto de la nota.
-                </p>
-                <ul id="lista-bitacora" class="lista-bitacora"></ul>
-                <label class="bitacora-nueva" id="label-bitacora-nueva" hidden for="bitacora-nueva">
-                    Nueva nota (fecha/hora automáticas al guardar)
-                </label>
-                <textarea id="bitacora-nueva" class="bitacora-input" rows="3" hidden
-                    placeholder="Nueva entrada de bitácora…" aria-label="Nueva entrada de bitácora"></textarea>
-            </section>
-            <section id="bloque-adjuntos" class="adjuntos-bloque" hidden>
-                <h3>Adjuntos</h3>
-                <p id="adjuntos-ayuda" class="muted" hidden>
-                    En órdenes de <strong>fijación</strong> puedes hacer fotos o subir archivos mientras la orden está abierta.
-                </p>
-                <div id="adjuntos-subida" class="adjuntos-subida" hidden>
-                    <input type="file" id="adjunto-input-foto" accept="image/*" capture="environment" hidden
-                        aria-label="Tomar foto">
-                    <input type="file" id="adjunto-input-archivo" hidden
-                        aria-label="Subir archivo">
-                    <button type="button" id="btn-adjunto-foto" class="btn-secondary">
-                        <i class="fa fa-camera"></i> Hacer foto
+
+            <section class="orden-fasttab" id="fasttab-datos" data-fasttab>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="true" aria-controls="fasttab-datos-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Datos
                     </button>
-                    <button type="button" id="btn-adjunto-archivo" class="btn-secondary">
-                        <i class="fa fa-paperclip"></i> Subir archivo
-                    </button>
+                    <p class="pane-resumen" id="resumen-datos"></p>
                 </div>
-                <p id="adjunto-subiendo" class="muted adjunto-subiendo" hidden>Subiendo…</p>
-                <div id="detalle-adjuntos" class="adjuntos-lista"></div>
-            </section>
-            <h3>Líneas</h3>
-            <p id="aviso-edicion" class="aviso-edicion" hidden>
-                <i class="fa fa-pen"></i> Escribe la cantidad realizada en cada casilla.
-            </p>
-            <div class="orden-lista">
-                <table>
-                    <thead>
-                        <tr><th>Código</th><th>Descripción</th><th id="cabecera-cantidad">Cantidad</th></tr>
-                    </thead>
-                    <tbody id="detalle-lineas"></tbody>
-                </table>
-            </div>
-            <div id="acciones-edicion" class="orden-acciones" hidden>
-                <button type="button" id="btn-guardar" class="btn-secondary">Guardar cambios</button>
-                <button type="button" id="btn-finalizar" class="btn-accent">Finalizar orden</button>
-            </div>
-            <section id="bloque-firma" class="firma-bloque" hidden>
-                <h3>Firma del técnico</h3>
-                <p class="muted">Firma en el recuadro para confirmar el trabajo realizado.</p>
-                <canvas id="firma-canvas" width="480" height="160" aria-label="Área de firma"></canvas>
-                <div class="firma-acciones">
-                    <button type="button" id="btn-firma-limpiar" class="btn-secondary">Borrar</button>
-                    <button type="button" id="btn-firmar" class="btn-accent">Firmar orden</button>
+                <div class="fasttab-body" id="fasttab-datos-body">
+                    <dl id="detalle-datos" class="detalle-datos"></dl>
                 </div>
             </section>
-            <p id="firma-ok" class="firma-ok muted" hidden><i class="fa fa-check"></i> Orden firmada</p>
-            <button type="button" id="btn-valorar" class="btn-accent" hidden>Dar el ok</button>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-dosier" data-fasttab hidden>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-dosier-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Texto del dosier
+                    </button>
+                    <p class="pane-resumen" id="resumen-dosier"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-dosier-body">
+                    <section id="bloque-dosier" class="dosier-bloque">
+                        <p id="texto-dosier" class="texto-dosier"></p>
+                    </section>
+                </div>
+            </section>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-descripcion" data-fasttab hidden>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-descripcion-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Descripción del trabajo
+                    </button>
+                    <p class="pane-resumen" id="resumen-descripcion"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-descripcion-body">
+                    <section id="bloque-descripcion-orden" class="descripcion-orden-bloque">
+                        <p class="muted">Misma edición que en BC (descripción ampliada de la petición).</p>
+                        <textarea id="descripcion-ampliada" class="descripcion-orden-input" rows="5"
+                            aria-label="Descripción ampliada de la orden"></textarea>
+                    </section>
+                </div>
+            </section>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-bitacora" data-fasttab hidden>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-bitacora-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Bitácora
+                    </button>
+                    <p class="pane-resumen" id="resumen-bitacora"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-bitacora-body">
+                    <section id="bloque-bitacora" class="bitacora-bloque">
+                        <p class="muted bitacora-ayuda">
+                            Historial cronológico de notas del trabajo (solo lectura una vez guardadas).
+                            La <strong>fecha y hora</strong> y el <strong>autor</strong> las asigna el sistema al pulsar
+                            «Guardar cambios»; en el cuadro de abajo solo escribes el texto de la nota.
+                        </p>
+                        <ul id="lista-bitacora" class="lista-bitacora"></ul>
+                        <label class="bitacora-nueva" id="label-bitacora-nueva" hidden for="bitacora-nueva">
+                            Nueva nota (fecha/hora automáticas al guardar)
+                        </label>
+                        <textarea id="bitacora-nueva" class="bitacora-input" rows="3" hidden
+                            placeholder="Nueva entrada de bitácora…" aria-label="Nueva entrada de bitácora"></textarea>
+                    </section>
+                </div>
+            </section>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-adjuntos" data-fasttab hidden>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-adjuntos-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Adjuntos
+                    </button>
+                    <p class="pane-resumen" id="resumen-adjuntos"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-adjuntos-body">
+                    <section id="bloque-adjuntos" class="adjuntos-bloque">
+                        <p id="adjuntos-ayuda" class="muted" hidden>
+                            En órdenes de <strong>fijación</strong> puedes hacer fotos o subir archivos mientras la orden está abierta.
+                        </p>
+                        <div id="adjuntos-subida" class="adjuntos-subida" hidden>
+                            <input type="file" id="adjunto-input-foto" accept="image/*" capture="environment" hidden
+                                aria-label="Tomar foto">
+                            <input type="file" id="adjunto-input-archivo" hidden
+                                aria-label="Subir archivo">
+                            <button type="button" id="btn-adjunto-foto" class="btn-secondary">
+                                <i class="fa fa-camera"></i> Hacer foto
+                            </button>
+                            <button type="button" id="btn-adjunto-archivo" class="btn-secondary">
+                                <i class="fa fa-paperclip"></i> Subir archivo
+                            </button>
+                        </div>
+                        <p id="adjunto-subiendo" class="muted adjunto-subiendo" hidden>Subiendo…</p>
+                        <div id="detalle-adjuntos" class="adjuntos-lista"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-medios" data-fasttab hidden>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-medios-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Medios de Trabajo
+                    </button>
+                    <p class="pane-resumen" id="resumen-medios"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-medios-body">
+                    <dl id="detalle-medios-trabajo" class="detalle-datos detalle-medios-trabajo"></dl>
+                </div>
+            </section>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-materiales" data-fasttab>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-materiales-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Materiales
+                    </button>
+                    <p class="pane-resumen" id="resumen-materiales"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-materiales-body">
+                    <p id="aviso-edicion" class="aviso-edicion" hidden>
+                        <i class="fa fa-pen"></i> Escribe la cantidad realizada en cada casilla.
+                    </p>
+                    <div class="orden-lista">
+                        <table>
+                            <thead>
+                                <tr><th>Código</th><th>Descripción</th><th id="cabecera-cantidad">Cantidad</th></tr>
+                            </thead>
+                            <tbody id="detalle-lineas"></tbody>
+                        </table>
+                    </div>
+                    <div id="acciones-edicion" class="orden-acciones" hidden>
+                        <button type="button" id="btn-guardar" class="btn-secondary">Guardar cambios</button>
+                        <button type="button" id="btn-finalizar" class="btn-accent">Finalizar orden</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="orden-fasttab is-collapsed" id="fasttab-firma" data-fasttab>
+                <div class="fasttab-head">
+                    <button type="button" class="fasttab-toggle" aria-expanded="false" aria-controls="fasttab-firma-body">
+                        <span class="fasttab-chevron" aria-hidden="true"></span>
+                        Firma / acciones
+                    </button>
+                    <p class="pane-resumen" id="resumen-firma"></p>
+                </div>
+                <div class="fasttab-body" id="fasttab-firma-body">
+                    <section id="bloque-firma" class="firma-bloque" hidden>
+                        <p class="muted">Firma en el recuadro para confirmar el trabajo realizado.</p>
+                        <canvas id="firma-canvas" width="480" height="160" aria-label="Área de firma"></canvas>
+                        <div class="firma-acciones">
+                            <button type="button" id="btn-firma-limpiar" class="btn-secondary">Borrar</button>
+                            <button type="button" id="btn-firmar" class="btn-accent">Firmar orden</button>
+                        </div>
+                    </section>
+                    <p id="firma-ok" class="firma-ok muted" hidden><i class="fa fa-check"></i> Orden firmada</p>
+                    <button type="button" id="btn-valorar" class="btn-accent" hidden>Dar el ok</button>
+                </div>
+            </section>
         </article>
     </main>
     {% include '_auth_modal.html' %}
@@ -111,6 +202,6 @@
         window.ORDENES_REQUIRE_LOGIN = true;
     </script>
     <script src="{{ url_for('static', filename='auth.js') }}"></script>
-    <script src="{{ url_for('static', filename='detalle.js', v='20261203-2') }}"></script>
+    <script src="{{ url_for('static', filename='detalle.js', v='20261204-fasttabs') }}"></script>
 </body>
 </html>

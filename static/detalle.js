@@ -21,8 +21,67 @@
     }
 
     function fila(etiqueta, valor) {
-        if (!valor) return '';
+        if (valor == null || valor === '') return '';
         return '<div><dt>' + escapeHtml(etiqueta) + '</dt><dd>' + escapeHtml(valor) + '</dd></div>';
+    }
+
+    function siNo(valor) {
+        if (valor === true) return 'Sí';
+        if (valor === false) return 'No';
+        return '';
+    }
+
+    function setOrdenFasttab(id, visible) {
+        const el = $(id);
+        if (el) el.hidden = !visible;
+    }
+
+    function mediosTrabajoVisibles(orden) {
+        if (!orden || !orden.dosier) return false;
+        return Boolean(orden.camion) || orden.escalera === true ||
+            orden.linea_de_vida === true || orden.lineaDeVida === true;
+    }
+
+    function textoResumen(texto, max) {
+        max = max || 72;
+        const t = String(texto || '').trim();
+        if (!t) return '';
+        return t.length > max ? t.slice(0, max) + '…' : t;
+    }
+
+    function initOrdenFasttabs() {
+        const mobileMq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.orden-fasttab .fasttab-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const pane = button.closest('.orden-fasttab');
+                if (!pane || pane.hidden) return;
+                const collapsed = pane.classList.toggle('is-collapsed');
+                button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                if (!collapsed && mobileMq.matches) {
+                    document.querySelectorAll('.orden-fasttab').forEach(function (otro) {
+                        if (otro !== pane && !otro.hidden) {
+                            otro.classList.add('is-collapsed');
+                            const btn = otro.querySelector('.fasttab-toggle');
+                            if (btn) btn.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                }
+            });
+        });
+        function aplicarModoMovil() {
+            if (!mobileMq.matches) return;
+            document.querySelectorAll('.orden-fasttab').forEach(function (pane) {
+                if (pane.hidden) return;
+                const abierto = pane.id === 'fasttab-datos';
+                pane.classList.toggle('is-collapsed', !abierto);
+                const btn = pane.querySelector('.fasttab-toggle');
+                if (btn) btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            });
+        }
+        aplicarModoMovil();
+        if (mobileMq.addEventListener) {
+            mobileMq.addEventListener('change', aplicarModoMovil);
+        }
     }
 
     function entradaBitacora(entry) {
@@ -58,7 +117,14 @@
         const lista = $('detalle-adjuntos');
         const ayuda = $('adjuntos-ayuda');
         const subida = $('adjuntos-subida');
-        bloque.hidden = !adjuntos.length && !puedeSubirAdjuntos;
+        const visible = adjuntos.length || puedeSubirAdjuntos;
+        setOrdenFasttab('fasttab-adjuntos', visible);
+        if ($('resumen-adjuntos')) {
+            $('resumen-adjuntos').textContent = adjuntos.length
+                ? adjuntos.length + ' archivo' + (adjuntos.length === 1 ? '' : 's')
+                : (puedeSubirAdjuntos ? 'Puedes subir archivos' : '');
+        }
+        if (bloque) bloque.hidden = !visible;
         if (ayuda) ayuda.hidden = !puedeSubirAdjuntos;
         if (subida) subida.hidden = !puedeSubirAdjuntos;
         if (!adjuntos.length) {
@@ -162,26 +228,35 @@
         $('detalle').hidden = false;
         $('detalle-titulo').textContent = orden.idQr || ('OT-' + (orden.no || no));
         $('detalle-estado').textContent = orden.estado || orden.Estado || '';
-        $('detalle-datos').innerHTML =
+        const datosHtml =
             fila('Descripción', orden.descripcion || orden.Descripcion) +
             fila('Dosier', orden.dosier) +
             fila('Recurso', orden.recurso || orden.Recurso) +
             fila('Dirección', orden.direccion || orden.Direccion) +
             fila('Tipo', orden.tipo || orden.Tipo) +
             fila('Firma', orden.firmaFirmada ? (orden.fechaFirmaTecnico || 'Registrada') : '');
+        $('detalle-datos').innerHTML = datosHtml;
+        if ($('resumen-datos')) {
+            $('resumen-datos').textContent = textoResumen(orden.descripcion || orden.Descripcion || orden.dosier);
+        }
 
         puedeEditar = data.puedeEditar === true && vista === 'mias';
         puedeSubirAdjuntos = data.puedeSubirAdjuntos === true && vista === 'mias';
 
         const textoDosier = orden.textoDosier || orden.descripcionPeticion || '';
-        $('bloque-dosier').hidden = !textoDosier;
+        setOrdenFasttab('fasttab-dosier', Boolean(textoDosier));
         $('texto-dosier').textContent = textoDosier;
+        if ($('resumen-dosier')) $('resumen-dosier').textContent = textoResumen(textoDosier);
 
         const descripcionAmpliada = orden.descripcionAmpliada || orden.descripcion || '';
         const bloqueDesc = $('bloque-descripcion-orden');
         const inputDesc = $('descripcion-ampliada');
         const hayDesc = Boolean(String(descripcionAmpliada || '').trim() || puedeEditar);
-        bloqueDesc.hidden = !hayDesc;
+        setOrdenFasttab('fasttab-descripcion', hayDesc);
+        if (bloqueDesc) bloqueDesc.hidden = !hayDesc;
+        if ($('resumen-descripcion')) {
+            $('resumen-descripcion').textContent = textoResumen(descripcionAmpliada);
+        }
         if (inputDesc) {
             inputDesc.value = descripcionAmpliada || '';
             inputDesc.readOnly = !puedeEditar;
@@ -194,7 +269,14 @@
         const inputBitacora = $('bitacora-nueva');
         const labelBitacora = $('label-bitacora-nueva');
         const tieneBitacora = Array.isArray(bitacora) && bitacora.length > 0;
-        bloqueBitacora.hidden = !(tieneBitacora || puedeEditar);
+        const muestraBitacora = tieneBitacora || puedeEditar;
+        setOrdenFasttab('fasttab-bitacora', muestraBitacora);
+        if (bloqueBitacora) bloqueBitacora.hidden = !muestraBitacora;
+        if ($('resumen-bitacora')) {
+            $('resumen-bitacora').textContent = tieneBitacora
+                ? bitacora.length + ' entrada' + (bitacora.length === 1 ? '' : 's')
+                : (puedeEditar ? 'Puedes añadir notas' : '');
+        }
         if (listaBitacora) {
             if (!tieneBitacora) {
                 listaBitacora.innerHTML = '<li class="muted">Sin entradas todavía.</li>';
@@ -227,7 +309,30 @@
 
         pintarAdjuntos(data.adjuntos || orden.adjuntos || []);
 
+        const mediosVis = mediosTrabajoVisibles(orden);
+        setOrdenFasttab('fasttab-medios', mediosVis);
+        const dlMedios = $('detalle-medios-trabajo');
+        if (dlMedios) {
+            dlMedios.innerHTML = mediosVis
+                ? fila('Camión', orden.camion || '') +
+                fila('Escalera', siNo(orden.escalera)) +
+                fila('Línea de vida', siNo(orden.linea_de_vida != null ? orden.linea_de_vida : orden.lineaDeVida))
+                : '';
+        }
+        if ($('resumen-medios')) {
+            const partes = [];
+            if (orden.camion) partes.push(String(orden.camion));
+            if (orden.escalera) partes.push('Escalera');
+            if (orden.linea_de_vida || orden.lineaDeVida) partes.push('Línea de vida');
+            $('resumen-medios').textContent = partes.join(', ');
+        }
+
         const lineas = data.lineas || orden.lineas || [];
+        if ($('resumen-materiales')) {
+            $('resumen-materiales').textContent = lineas.length
+                ? lineas.length + ' línea' + (lineas.length === 1 ? '' : 's')
+                : 'Sin materiales';
+        }
         const cuerpo = $('detalle-lineas');
         if (!lineas.length) {
             cuerpo.innerHTML = '<tr><td colspan="3">Sin líneas</td></tr>';
@@ -266,6 +371,13 @@
         const puede = data.puedeValorar === true ||
             (vista === 'supervisar' && data.puedeValorar !== false && (orden.estado || 'Abierto') === 'Abierto');
         $('btn-valorar').hidden = !puede;
+        if ($('resumen-firma')) {
+            let rf = '';
+            if (firmada) rf = 'Firmada';
+            else if (puedeFirmar) rf = 'Pendiente de firma';
+            else if (puede) rf = 'Valoración supervisor';
+            $('resumen-firma').textContent = rf;
+        }
         if (vista === 'supervisar') $('enlace-volver').setAttribute('href', '/supervisar');
     }
 
@@ -441,6 +553,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        initOrdenFasttabs();
         initFirmaCanvas();
         $('btn-guardar').addEventListener('click', function () { actualizar(false); });
         $('btn-finalizar').addEventListener('click', function () { actualizar(true); });
